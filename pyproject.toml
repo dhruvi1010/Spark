@@ -1,0 +1,27 @@
+[project]
+name = "spark-robot-learning-14d"
+version = "0.1.0"
+description = "14-day intense robotics crash course: Transformers, Diffusion, Flow Matching, Locomotion Sim2Real, Teleop, Real2Sim2Real, VLMs, and VLAs."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "torch",
+    "numpy",
+    "einops",
+    "matplotlib",
+    "tqdm",
+    "pytest",
+    "ipykernel",
+    "gymnasium",
+]
+
+[project.optional-dependencies]
+sim = ["mujoco"]
+hf = ["transformers", "accelerate", "peft"]
+teleop = ["opencv-python", "websockets"]
+server = ["websockets"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "days"]
+addopts = "--import-mode=importlib"
+python_files = ["test_*.py", "tests.py"]

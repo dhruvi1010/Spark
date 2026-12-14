@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+checkpoints/
+runs/
+outputs/
+data/
+wandb/
+*.pt
+*.ckpt
+tracker/status.json
+
+# personal setups
+envs/local/*
+!envs/local/README.md

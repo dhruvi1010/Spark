@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spark: Robot Learning Curriculum</title>
+<style>
+  :root {
+    --bg:#0d1017; --card:#161b26; --card2:#1c2333; --line:#283145;
+    --text:#e8ecf4; --muted:#8e9ab0; --accent:#7aa2ff; --ok:#57c08a;
+    --warn:#f0b35e; --bad:#f06e6e; --gold:#ffd166;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 72px; }
+  header { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .toprow { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+  h1 { margin:0 0 4px; font-size:22px; }
+  .sub { color:var(--muted); font-size:13px; }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .btn { padding:6px 11px; border-radius:8px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:12px; cursor:pointer; }
+  .btn:hover { border-color:var(--accent); }
+  .btn.active { background:var(--accent); color:#0b0d12; border-color:var(--accent); font-weight:600; }
+  .pill { font-family: ui-monospace, monospace; font-size:11px; padding:4px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
+  .pill.live { border-color:var(--ok); color:var(--ok); }
+  .bar { height:7px; background:var(--line); border-radius:4px; margin:14px 0 8px; overflow:hidden; }
+  .bar > div { height:100%; background:var(--ok); width:0; transition:width .2s; }
+  .stats { display:flex; gap:14px; flex-wrap:wrap; font-family: ui-monospace, monospace; font-size:12px; color:var(--muted); }
+  .controls { margin:16px 0; display:flex; flex-direction:column; gap:10px; }
+  input[type=search] { width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:14px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { padding:5px 10px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--muted); font-size:12px; cursor:pointer; }
+  .chip.on { background:var(--accent); color:#0b0d12; border-color:var(--accent); font-weight:600; }
+  section.day { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  .dayhead { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+  .dayhead h2 { margin:0; font-size:16px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(310px,1fr)); gap:10px; }
+  .item { border:1px solid var(--line); border-radius:10px; padding:12px; display:flex; gap:10px; background:var(--card2); }
+  .item.done { opacity:.58; }
+  .item.award { border-color: rgba(255, 209, 102, 0.45); }
+  .item-body { flex:1; min-width:0; }
+  .item .t { font-weight:600; font-size:14px; margin:4px 0; line-height:1.35; }
+  .meta { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+  .tag { font-family: ui-monospace, monospace; font-size:11px; padding:2px 6px; border-radius:4px; background:#232b3d; color:var(--muted); }
+  .tag.type { color:var(--accent); }
+  .tag.award { color:var(--gold); background:#2e2817; }
+  .tag.pass { color:var(--ok); background:#162b22; }
+  .tag.fail { color:var(--bad); background:#2e181b; }
+  .actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .mini { font-size:11px; padding:3px 7px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; }
+  .mini:hover { border-color:var(--accent); }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .empty { color:var(--muted); font-size:13px; padding:6px 2px; }
+  .dag-wrap { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; overflow:auto; }
+  dialog { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:12px; max-width:780px; width:92vw; padding:20px; }
+  dialog::backdrop { background:rgba(0,0,0,.65); }
+  pre { background:#0b0e14; border:1px solid var(--line); border-radius:8px; padding:12px; overflow:auto; font-size:12px; max-height:60vh; white-space:pre-wrap; }
+  .qbox { border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:8px; background:var(--card2); }
+  .ans { margin-top:6px; color:var(--ok); font-size:13px; display:none; }
+  .ans.show { display:block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="toprow">
+      <div>
+        <h1 id="title"></h1>
+        <div class="sub" id="subtitle"></div>
+      </div>
+      <div class="toolbar">
+        <span class="pill" id="serverPill">Offline Mode</span>
+        <button class="btn active" id="viewDays">Stages View</button>
+        <button class="btn" id="viewDag">DAG View</button>
+        <button class="btn" id="exportBtn">Export JSON</button>
+        <button class="btn" id="importBtn">Import JSON</button>
+        <input type="file" id="importFile" accept=".json" hidden>
+      </div>
+    </div>
+    <div class="bar"><div id="fill"></div></div>
+    <div class="stats">
+      <span id="count"></span>
+      <span id="hours"></span>
+      <span id="awardsStat"></span>
+    </div>
+  </header>
+
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search by title, id, year, author, award, or keyword">
+    <div class="chips" id="dayChips"></div>
+    <div class="chips" id="trackChips"></div>
+    <div class="chips" id="machineChips"></div>
+  </div>
+
+  <main id="list"></main>
+</div>
+
+<dialog id="modal">
+  <div class="toprow" style="margin-bottom:12px;">
+    <strong id="modalTitle"></strong>
+    <button class="btn" id="closeModal">Close</button>
+  </div>
+  <div id="modalBody"></div>
+</dialog>
+
+<script src="curriculum.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
